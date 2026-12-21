@@ -1,0 +1,3 @@
+Assets from ppy/osu-resources (https://github.com/ppy/osu-resources), (c) ppy Pty Ltd, licensed under CC BY-NC 4.0.
+Modified: cropped to their visible area, resized and composited into generated images.
+Non-commercial use only. The "osu!" / "ppy" branding is not covered by this licence.

@@ -1,0 +1,19 @@
+{
+  "name": "lazer (assets de ppy/osu-resources, CC BY-NC 4.0)",
+  "accent": "#ff66aa",
+  "keep_ring": true,
+  "hit_height": 52,
+  "grades": {
+    "X": "ranking-X@2x.png", "XH": "ranking-XH@2x.png", "S": "ranking-S@2x.png", "SH": "ranking-SH@2x.png",
+    "A": "ranking-A@2x.png", "B": "ranking-B@2x.png", "C": "ranking-C@2x.png", "D": "ranking-D@2x.png"
+  },
+  "mod_glyphs": {
+    "HD": "mod-hidden.png", "DT": "mod-double-time.png", "HR": "mod-hard-rock.png", "NC": "mod-nightcore.png",
+    "FL": "mod-flashlight.png", "EZ": "mod-easy.png", "NF": "mod-no-fail.png", "HT": "mod-half-time.png"
+  },
+  "mod_colors": {
+    "HD": "#ff6666", "DT": "#ff6666", "HR": "#ff6666", "NC": "#ff6666", "FL": "#ff6666",
+    "EZ": "#b2ff66", "NF": "#b2ff66", "HT": "#b2ff66"
+  },
+  "hits": { "100": "hit100@2x.png", "50": "hit50@2x.png", "miss": "hit0@2x.png" }
+}

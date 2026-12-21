@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  {{ font_faces | safe }}
+  :root {
+    --accent: {{ accent }};
+    --ink: #f7f3f8;
+    --muted: rgba(247,243,248,.74);
+    --grade-a: {{ grade.c1 }};
+    --grade-b: {{ grade.c2 }};
+    --stars: {{ stars.color }};
+    --mod-h: {{ mod_h }}px;
+    --hit-h: {{ hit_h }}px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; background: #0c0912; }
+  body { font-family: 'Poppins', 'Segoe UI', 'Inter', system-ui, sans-serif; color: var(--ink); }
+  .stage { position: relative; width: 1280px; height: 720px; overflow: hidden; }
+  img { display: block; }
+
+  /* Fondo protagonista, nítido y colorido */
+  .bg {
+    position: absolute; inset: -10px;
+    background: url("{{ cover }}") center / cover no-repeat;
+    filter: blur(1.5px) saturate(1.22) brightness(.88);
+    transform: scale(1.03);
+  }
+  .shade {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(90deg, rgba(8,6,14,.92) 0%, rgba(8,6,14,.74) 44%, rgba(8,6,14,.28) 76%, rgba(8,6,14,.38) 100%),
+      linear-gradient(180deg, rgba(8,6,14,.62) 0%, rgba(8,6,14,.08) 38%, rgba(8,6,14,.84) 100%);
+  }
+  /* Acento tricolor sutil en el borde izquierdo para identidad Colombia */
+  .co-bar {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 10px; z-index: 5;
+    background: linear-gradient(180deg, #FCD116 0%, #FCD116 50%, #003893 50%, #003893 75%, #CE1126 75%, #CE1126 100%);
+  }
+
+  /* Bloque superior: mapa + dificultad */
+  .top {
+    position: absolute; left: 56px; right: 56px; top: 44px;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 28px;
+  }
+  .map { max-width: 920px; }
+  .title {
+    font-size: {{ title_size + 4 }}px; line-height: 1.06; font-weight: 800; letter-spacing: -.03em;
+    text-shadow: 0 4px 24px rgba(0,0,0,.65);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .meta {
+    margin-top: 10px; display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
+    font-size: 23px; font-weight: 500; color: var(--muted);
+    text-shadow: 0 2px 14px rgba(0,0,0,.7);
+  }
+  .artist { color: rgba(247,243,248,.9); font-weight: 600; }
+  .dot { opacity: .45; }
+  .diff-name { color: #fff; font-weight: 700; }
+  .stars {
+    display: inline-flex; align-items: center; gap: 7px; padding: 5px 16px 5px 12px; border-radius: 999px;
+    background: var(--stars); color: {{ stars.text }}; font-weight: 800; font-size: 21px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.35);
+  }
+  .stars svg { width: 18px; height: 18px; fill: currentColor; }
+
+  .badge {
+    padding: 9px 22px; border-radius: 14px; font-size: 28px; font-weight: 800; letter-spacing: .03em;
+    text-transform: uppercase; white-space: nowrap; box-shadow: 0 10px 28px rgba(0,0,0,.45);
+  }
+  .badge.fc { background: var(--accent); color: #1b0a14; }
+  .badge.miss { background: #ff5454; color: #fff; }
+  .badge.sb { background: #ffc846; color: #241800; }
+
+  /* Bloque central izquierdo: Rank + PP + Stats */
+  .hero {
+    position: absolute; left: 56px; top: 242px;
+    display: flex; align-items: center; gap: 36px;
+  }
+  .grade-box {
+    width: 196px; height: 196px; border-radius: 34px; display: grid; place-items: center; flex-shrink: 0;
+    background: rgba(12,9,18,.68);
+    border: 4px solid var(--grade-a);
+    box-shadow: 0 0 60px color-mix(in srgb, var(--grade-a) 35%, transparent), 0 18px 40px rgba(0,0,0,.5);
+    backdrop-filter: blur(8px);
+  }
+  .grade-box .letter {
+    font-size: {{ 106 if grade.letter == 'SS' else 138 }}px; font-weight: 800; line-height: 1; letter-spacing: -.04em;
+    background: linear-gradient(170deg, var(--grade-a), var(--grade-b));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .grade-box img.letter { width: 156px; height: 156px; object-fit: contain; filter: drop-shadow(0 8px 18px rgba(0,0,0,.5)); }
+
+  .pp-col { display: flex; flex-direction: column; gap: 10px; }
+  .pp { display: flex; align-items: baseline; line-height: .9; }
+  .pp .tilde { font-size: 74px; font-weight: 600; color: rgba(247,243,248,.62); margin-right: 4px; align-self: center; }
+  .pp .num {
+    font-size: 152px; font-weight: 800; letter-spacing: -.05em;
+    text-shadow: 0 8px 36px rgba(0,0,0,.6);
+  }
+  .pp .unit { font-size: 52px; font-weight: 800; color: var(--accent); margin-left: 8px; }
+  .pp.empty .num { font-size: 92px; color: rgba(247,243,248,.48); }
+  .pp.empty .unit { font-size: 30px; color: rgba(247,243,248,.65); text-transform: uppercase; letter-spacing: .08em; }
+
+  .stats-row {
+    display: flex; align-items: center; gap: 16px; margin-top: 6px;
+  }
+  .stat-pill {
+    display: inline-flex; align-items: baseline; gap: 8px;
+    padding: 10px 20px; border-radius: 14px;
+    background: rgba(14,10,22,.68); border: 1.5px solid rgba(255,255,255,.18);
+    backdrop-filter: blur(8px);
+  }
+  .stat-pill strong { font-size: 32px; font-weight: 800; letter-spacing: -.02em; }
+  .stat-pill span { font-size: 16px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+
+  /* Hits compactos en una sola barra */
+  .hits-bar {
+    position: absolute; left: 56px; top: 472px;
+    display: inline-flex; align-items: center; gap: 26px;
+    padding: 12px 24px; border-radius: 16px;
+    background: rgba(10,8,16,.72); border: 1.5px solid rgba(255,255,255,.15);
+    backdrop-filter: blur(10px);
+  }
+  .hit-item { display: flex; align-items: center; gap: 10px; font-size: 28px; font-weight: 800; }
+  .hit-item img { height: 34px; width: auto; object-fit: contain; }
+  .hit-dot {
+    font-size: 17px; font-weight: 800; padding: 3px 10px; border-radius: 8px; color: #120d16;
+    background: var(--c); letter-spacing: .02em;
+  }
+
+  /* Mods flotando a la derecha arriba del área de timestamp */
+  .mods-col {
+    position: absolute; right: 56px; top: 242px;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 14px;
+  }
+  .mod {
+    min-width: 96px; height: 68px; padding: 0 22px; border-radius: 18px;
+    display: grid; place-items: center; font-size: 32px; font-weight: 800; color: #140f18;
+    box-shadow: 0 12px 28px rgba(0,0,0,.48);
+  }
+  .mod.img { background: none !important; box-shadow: none; padding: 0; height: auto; }
+  .mod.img img { height: min(var(--mod-h), 78px); width: auto; max-width: 180px; object-fit: contain; filter: drop-shadow(0 8px 18px rgba(0,0,0,.55)); }
+  .mod.glyph { padding: 0; width: 78px; height: 78px; min-width: 0; }
+  .mod.glyph img { width: 50px; height: 50px; object-fit: contain; }
+  .mod.nm {
+    background: rgba(14,10,22,.62); color: rgba(247,243,248,.85);
+    border: 1.5px solid rgba(255,255,255,.24); font-size: 24px; height: 52px; padding: 0 20px;
+  }
+
+  /* Jugador abajo a la izquierda */
+  .player {
+    position: absolute; left: 56px; bottom: 42px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .avatar {
+    width: 84px; height: 84px; border-radius: 20px;
+    background: url("{{ avatar }}") center / cover no-repeat;
+    border: 3px solid rgba(255,255,255,.9);
+    box-shadow: 0 12px 28px rgba(0,0,0,.55);
+  }
+  .player .name {
+    font-size: 46px; font-weight: 800; line-height: 1.05; letter-spacing: -.025em;
+    text-shadow: 0 4px 20px rgba(0,0,0,.75);
+  }
+  .player .rank {
+    margin-top: 4px; display: flex; align-items: center; gap: 10px;
+    font-size: 24px; font-weight: 600; color: rgba(247,243,248,.92);
+    text-shadow: 0 2px 14px rgba(0,0,0,.75);
+  }
+  .player .rank b { color: var(--accent); font-weight: 800; }
+  .flag-co {
+    width: 30px; height: 20px; border-radius: 4px; overflow: hidden; flex-shrink: 0;
+    box-shadow: 0 2px 10px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.25);
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="bg"></div>
+  <div class="shade"></div>
+  {% if is_colombia %}<div class="co-bar"></div>{% endif %}
+
+  <div class="top">
+    <div class="map">
+      <div class="title">{{ title }}</div>
+      <div class="meta">
+        <span class="stars"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18l-6.5 4 1.7-7.4-5.7-5L9 8.9z"/></svg>{{ stars.value }}</span>
+        <span class="diff-name">{{ diff_name }}</span>
+        <span class="dot">•</span>
+        <span class="artist">{{ artist }}</span>
+        <span class="dot">•</span>
+        <span>by {{ mapper }}</span>
+      </div>
+    </div>
+    {% if badge_text %}<div class="badge {{ badge_kind }}">{{ badge_text }}</div>{% endif %}
+  </div>
+
+  <div class="hero">
+    <div class="grade-box">
+      {% if grade_img %}<img class="letter" src="{{ grade_img }}">{% else %}<span class="letter">{{ grade.letter }}</span>{% endif %}
+    </div>
+    <div class="pp-col">
+      {% if pp is not none %}
+      <div class="pp">{% if pp_est %}<span class="tilde">~</span>{% endif %}<span class="num">{{ pp }}</span><span class="unit">pp</span></div>
+      {% else %}
+      <div class="pp empty"><span class="num">SIN</span><span class="unit">pp</span></div>
+      {% endif %}
+      <div class="stats-row">
+        <div class="stat-pill"><strong>{{ accuracy }}%</strong><span>ACC</span></div>
+        {% if combo %}<div class="stat-pill"><strong>{{ combo }}x</strong><span>COMBO</span></div>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="hits-bar">
+    {% for h in hits %}
+    <div class="hit-item">
+      {% if h.img %}<img src="{{ h.img }}">{% else %}<span class="hit-dot" style="--c:{{ h.color }}">{{ h.label }}</span>{% endif %}
+      <span>{{ h.n }}</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="mods-col">
+    {% if mods %}
+      {% for m in mods %}
+        {% if m.img %}<div class="mod img"><img src="{{ m.img }}"></div>
+        {% elif m.glyph %}<div class="mod glyph" style="background:{{ m.color }}"><img src="{{ m.glyph }}"></div>
+        {% else %}<div class="mod" style="background:{{ m.color }}">{{ m.name }}</div>{% endif %}
+      {% endfor %}
+    {% else %}
+      <div class="mod nm">NM</div>
+    {% endif %}
+  </div>
+
+  <div class="player">
+    <div class="avatar"></div>
+    <div>
+      <div class="name">{{ username }}</div>
+      <div class="rank">
+        {% if is_colombia %}
+        <svg class="flag-co" viewBox="0 0 3 2" aria-label="Colombia">
+          <rect width="3" height="1" y="0" fill="#FCD116"/>
+          <rect width="3" height="0.5" y="1" fill="#003893"/>
+          <rect width="3" height="0.5" y="1.5" fill="#CE1126"/>
+        </svg>
+        {% endif %}
+        <span>{% if rank_prefix %}<b>{{ rank_prefix }}</b> {% endif %}{{ rank_suffix }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

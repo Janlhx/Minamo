@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  {{ font_faces | safe }}
+  :root {
+    --accent: {{ accent }};
+    --ink: #f7f3f8;
+    --grade-a: {{ grade.c1 }};
+    --grade-b: {{ grade.c2 }};
+    --stars: {{ stars.color }};
+    --cx: 640px; --cy: 400px; --mod-h: {{ mod_h }}px; --hit-h: {{ hit_h }}px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; background: #0b0710; }
+  body { font-family: 'Poppins', 'Segoe UI', 'Inter', system-ui, sans-serif; color: var(--ink); }
+  .stage { position: relative; width: 1280px; height: 720px; overflow: hidden; }
+  img { display: block; }
+
+  /* ---------- Fondo ---------- */
+  .bg { position: absolute; inset: -18px; background: url("{{ cover }}") center / cover no-repeat;
+        filter: blur(6.5px) saturate(1.18) brightness(.78); }
+  .shade { position: absolute; inset: 0;
+        background:
+          radial-gradient(ellipse 64% 74% at 50% 56%, rgba(10,6,16,.06) 0%, rgba(10,6,16,.48) 100%),
+          linear-gradient(180deg, rgba(10,6,16,.6) 0%, rgba(10,6,16,0) 28%, rgba(10,6,16,0) 70%, rgba(10,6,16,.7) 100%); }
+  .glow { position: absolute; left: calc(var(--cx) - 360px); top: calc(var(--cy) - 360px); width: 720px; height: 720px; border-radius: 50%;
+        background: radial-gradient(circle, color-mix(in srgb, var(--grade-a) 34%, transparent) 0%, transparent 62%); }
+  .grain { position: absolute; inset: 0; opacity: .06; mix-blend-mode: overlay;
+        background-image: repeating-linear-gradient(0deg, #fff 0 1px, transparent 1px 3px); }
+  .particles { position: absolute; inset: 0; }
+
+  /* ---------- Órbitas ---------- */
+  .ring { position: absolute; left: var(--cx); top: var(--cy); transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+          border-radius: 50%; border: 2px solid rgba(255,255,255,.15); }
+  .r1 { width: 510px; height: 510px; border-style: dashed; border-color: rgba(255,255,255,.22); }
+  .r2 { width: 880px; height: 880px; opacity: .55; }
+  .r3 { display: none; }
+
+  .node { position: absolute;
+          left: calc(var(--cx) + var(--rx) * cos(var(--a)));
+          top:  calc(var(--cy) + var(--ry) * sin(var(--a)));
+          transform: translate(-50%, -50%); }
+  .on1 { --rx: 255px; --ry: 255px; }
+  .on2 { --rx: 440px; --ry: 440px; }
+  .sat { width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 18px 4px rgba(255,255,255,.55); }
+  .sat.pink { background: var(--accent); box-shadow: 0 0 18px 4px color-mix(in srgb, var(--accent) 70%, transparent); }
+  .glass { background: rgba(14,10,22,.68); border: 1.5px solid rgba(255,255,255,.2); backdrop-filter: blur(10px);
+           box-shadow: 0 10px 26px rgba(0,0,0,.38); }
+
+  /* ---------- Rank central ---------- */
+  .dial { position: absolute; left: var(--cx); top: var(--cy); width: 440px; height: 440px; transform: translate(-50%, -50%); }
+  .orb { position: absolute; left: var(--cx); top: var(--cy); width: 300px; height: 300px; transform: translate(-50%, -50%);
+         border-radius: 50%; padding: 7px;
+         background: conic-gradient(from 215deg, var(--grade-a), var(--grade-b) 40%, rgba(255,255,255,.08) 62%, var(--grade-a));
+         box-shadow: 0 0 100px color-mix(in srgb, var(--grade-a) 55%, transparent), 0 30px 70px rgba(0,0,0,.5); }
+  .orb .in { position: relative; width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center;
+         background: radial-gradient(circle at 32% 26%, rgba(70,40,70,.85), rgba(14,8,20,.94) 72%); }
+  .orb .in::before { content: ""; position: absolute; inset: 13px; border-radius: 50%; border: 1px solid rgba(255,255,255,.13); }
+  .orb .letter { font-size: {{ grade.size }}px; font-weight: 700; line-height: 1; letter-spacing: -.04em;
+         background: linear-gradient(170deg, var(--grade-a), var(--grade-b)); -webkit-background-clip: text; background-clip: text; color: transparent;
+         filter: drop-shadow(0 8px 26px rgba(0,0,0,.4)); }
+  .orb:not(.skin) img.letter { height: 210px; width: auto; max-width: 230px; object-fit: contain; filter: drop-shadow(0 8px 26px rgba(0,0,0,.4)); }
+  /* Rank de la skin: el icono ya trae su propio anillo, así que reemplaza el borde del orbe */
+  .orb.skin { padding: 0; background: none; box-shadow: 0 0 100px color-mix(in srgb, var(--grade-a) 45%, transparent), 0 30px 70px rgba(0,0,0,.5); }
+  .orb.skin .in { background: radial-gradient(circle at 32% 26%, rgba(60,36,62,.8), rgba(12,7,18,.92) 75%); }
+  .orb.skin .in::before { display: none; }
+  .orb.skin img.letter { position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; object-fit: contain; transform: translate(-50%, -50%);
+         filter: drop-shadow(0 6px 22px rgba(0,0,0,.45)); }
+
+  /* ---------- Título ---------- */
+  .map { position: absolute; left: 0; right: 0; top: 28px; text-align: center; }
+  .title { font-size: {{ title_size }}px; line-height: 1.12; font-weight: 700; letter-spacing: -.02em; padding: 0 70px;
+           white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 26px rgba(0,0,0,.6); }
+  .artist { margin-top: 2px; font-size: 23px; font-weight: 500; color: rgba(247,243,248,.75); text-shadow: 0 2px 16px rgba(0,0,0,.6); }
+  .diff { margin-top: 12px; display: inline-flex; align-items: center; gap: 14px; font-size: 21px; font-weight: 500; text-shadow: 0 2px 14px rgba(0,0,0,.6); }
+  .stars { display: inline-flex; align-items: center; gap: 7px; padding: 4px 15px 4px 11px; border-radius: 999px;
+           background: var(--stars); color: {{ stars.text }}; font-weight: 700; font-size: 21px; text-shadow: none; }
+  .stars svg { width: 19px; height: 19px; fill: currentColor; }
+  .diff .name { font-weight: 700; }
+  .diff .mapper { color: rgba(247,243,248,.65); }
+
+  /* ---------- pp ---------- */
+  .pp { position: absolute; left: 52px; top: var(--cy); transform: translateY(-50%); display: flex; align-items: baseline; }
+  .pp .num { font-size: 168px; line-height: 1; font-weight: 700; letter-spacing: -.05em; text-shadow: 0 6px 50px color-mix(in srgb, var(--accent) 45%, transparent); }
+  .pp .tilde { font-size: 92px; font-weight: 600; color: rgba(247,243,248,.62); margin-right: 2px; align-self: center; line-height: 1; }
+  .pp .unit { font-size: 58px; font-weight: 700; color: var(--accent); margin-left: 6px; letter-spacing: -.02em; }
+  .pp.empty { flex-direction: column; align-items: flex-start; left: 72px; }
+  .pp.empty .num { font-size: 96px; line-height: .8; color: rgba(247,243,248,.42); text-shadow: none; letter-spacing: 0; }
+  .pp.empty .unit { font-size: 28px; color: rgba(247,243,248,.58); text-transform: uppercase; letter-spacing: .1em; margin-left: 4px; margin-top: 10px; }
+
+  /* ---------- Nodos ---------- */
+  .mod { width: auto; min-width: 82px; height: 58px; padding: 0 22px; border-radius: 18px;
+         display: grid; place-items: center; font-size: 26px; font-weight: 700; letter-spacing: .02em;
+         background: rgba(14,10,22,.72); color: rgba(247,243,248,.92);
+         border: 1.5px solid rgba(255,255,255,.22); backdrop-filter: blur(8px);
+         box-shadow: 0 10px 26px rgba(0,0,0,.4); }
+  .mod.img { background: none !important; border: none; backdrop-filter: none; box-shadow: none; width: auto; height: auto; padding: 0; }
+  .mod.img img { height: var(--mod-h); width: auto; max-width: 190px; object-fit: contain; filter: drop-shadow(0 8px 18px rgba(0,0,0,.45)); }
+  .mod.glyph { width: 78px; height: 78px; padding: 0; min-width: 0; border-radius: 22px; }
+  .mod.glyph img { width: 52px; height: 52px; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(0,0,0,.25)); }
+  .chip { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 120px; height: 66px; padding: 0 24px; border-radius: 20px;
+          font-size: 31px; font-weight: 700; line-height: 1; }
+  .chip small { margin-top: 4px; font-size: 13px; font-weight: 500; color: rgba(247,243,248,.76); }
+  .chip.fc { flex-direction: row; background: var(--accent); border-color: transparent; color: #2a0716; height: 58px;
+             box-shadow: 0 0 40px color-mix(in srgb, var(--accent) 55%, transparent); }
+  .chip.miss { flex-direction: row; background: rgba(255,90,90,.92); border-color: transparent; color: #fff; height: 54px;
+               font-size: 24px; box-shadow: 0 0 36px rgba(255,90,90,.45); }
+  .chip.sb { flex-direction: row; background: rgba(255,200,70,.92); border-color: transparent; color: #241800; height: 54px;
+             font-size: 24px; box-shadow: 0 0 36px rgba(255,200,70,.42); }
+  .hit { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; text-align: center;
+         border: 4px solid var(--c); font-size: 30px; font-weight: 700; line-height: 1; }
+  .hit small { display: block; margin-top: 3px; font-size: 13px; font-weight: 500; color: rgba(247,243,248,.7); }
+  .hit.img { background: none; border: none; backdrop-filter: none; width: auto; height: auto; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .hit.img img { height: var(--hit-h); width: auto; max-width: 88px; object-fit: contain; filter: drop-shadow(0 6px 14px rgba(0,0,0,.45)); }
+  .mod.nm { background: rgba(14,10,22,.72); color: rgba(247,243,248,.88); border: 1.5px solid rgba(255,255,255,.22);
+            width: auto; min-width: 82px; height: 58px; padding: 0 22px; border-radius: 18px; font-size: 26px; backdrop-filter: blur(8px); }
+  .hits-pill {
+    position: absolute; right: 56px; bottom: 92px;
+    display: inline-flex; align-items: center; gap: 22px;
+    padding: 10px 22px; border-radius: 16px;
+    background: rgba(10,8,16,.66); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(10px);
+  }
+  .hits-pill .hi { display: flex; align-items: center; gap: 8px; font-size: 24px; font-weight: 700; }
+  .hits-pill .hi img { height: 28px; width: auto; object-fit: contain; }
+  .hits-pill .hd { font-size: 14px; font-weight: 700; color: #140f18; background: var(--c); padding: 2px 8px; border-radius: 6px; }
+
+  /* ---------- Jugador: sin caja, sobre el fondo ---------- */
+  .player { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; align-items: center; gap: 18px; }
+  .avatar { width: 72px; height: 72px; border-radius: 18px; background: url("{{ avatar }}") center / cover;
+            border: 3px solid rgba(255,255,255,.85); box-shadow: 0 8px 26px rgba(0,0,0,.5); }
+  .name { font-size: 40px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; text-shadow: 0 3px 22px rgba(0,0,0,.75); }
+  .rank { margin-top: 2px; font-size: 21px; font-weight: 500; color: rgba(247,243,248,.85); text-shadow: 0 2px 14px rgba(0,0,0,.75);
+          display: flex; align-items: center; gap: 9px; }
+  .rank b { color: var(--accent); font-weight: 700; }
+  .flag-co { width: 28px; height: 19px; border-radius: 4px; overflow: hidden; flex-shrink: 0;
+             box-shadow: 0 2px 10px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.22); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="bg"></div><div class="shade"></div><div class="glow"></div><div class="grain"></div>
+  <svg class="particles" viewBox="0 0 1280 720">
+    {% for p in particles %}<circle cx="{{ p.x }}" cy="{{ p.y }}" r="{{ p.r }}" fill="#fff" opacity="{{ p.o }}"/>{% endfor %}
+  </svg>
+
+  <div class="ring r2"></div><div class="ring r3"></div><div class="ring r1"></div>
+  <div class="node on1 sat pink" style="--a:-58deg"></div>
+  <div class="node on1 sat" style="--a:116deg"></div>
+  <div class="node on2 sat" style="--a:12deg"></div>
+  <div class="node on2 sat pink" style="--a:206deg"></div>
+
+  <!-- Anillo de accuracy + marcas -->
+  <svg class="dial" viewBox="0 0 440 440">
+    <defs>
+      <linearGradient id="gacc" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="{{ grade.c1 }}"/><stop offset="1" stop-color="{{ grade.c2 }}"/>
+      </linearGradient>
+    </defs>
+    {% for t in ticks %}<line x1="220" y1="{{ t.y1 }}" x2="220" y2="{{ t.y2 }}" transform="rotate({{ t.deg }} 220 220)"
+        stroke="#fff" stroke-width="{{ t.w }}" stroke-linecap="round" opacity="{{ t.o }}"/>{% endfor %}
+    <circle cx="220" cy="220" r="166" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="7"/>
+    <circle cx="220" cy="220" r="166" fill="none" stroke="url(#gacc)" stroke-width="7" stroke-linecap="round"
+            stroke-dasharray="{{ arc.on }} {{ arc.total }}" transform="rotate(-90 220 220)"/>
+  </svg>
+
+  <div class="orb{% if skin_ring %} skin{% endif %}"><div class="in">
+    {% if grade_img %}<img class="letter" src="{{ grade_img }}">{% else %}<span class="letter">{{ grade.letter }}</span>{% endif %}
+  </div></div>
+
+  <div class="map">
+    <div class="title">{{ title }}</div>
+    <div class="artist">{{ artist }}</div>
+    <div class="diff">
+      <span class="stars"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18l-6.5 4 1.7-7.4-5.7-5L9 8.9z"/></svg>{{ stars.value }}</span>
+      <span class="name">{{ diff_name }}</span>
+      <span class="mapper">by {{ mapper }}</span>
+    </div>
+  </div>
+
+  {% if pp is not none %}
+  <div class="pp">{% if pp_est %}<span class="tilde">~</span>{% endif %}<span class="num">{{ pp }}</span><span class="unit">pp</span></div>
+  {% else %}
+  <div class="pp empty"><span class="num">—</span><span class="unit">sin pp</span></div>
+  {% endif %}
+
+  {% if mods %}
+    {% for m in mods %}
+    {% if m.img %}<div class="node on1 mod img" style="--a:{{ m.angle }}deg"><img src="{{ m.img }}"></div>
+    {% elif m.glyph %}<div class="node on1 mod glyph" style="--a:{{ m.angle }}deg; background:{{ m.color }}"><img src="{{ m.glyph }}"></div>
+    {% else %}<div class="node on1 mod" style="--a:{{ m.angle }}deg">{{ m.name }}</div>{% endif %}
+    {% endfor %}
+  {% else %}
+    <div class="node on1 mod nm" style="--a:0deg">NM</div>
+  {% endif %}
+  {% if badge_text %}<div class="node on1" style="--a:-132deg"><span class="chip {{ badge_kind }}">{{ badge_text }}</span></div>{% endif %}
+  <div class="node on2" style="--a:-24deg"><span class="chip glass">{{ accuracy }}%<small>accuracy</small></span></div>
+  {% if combo %}<div class="node on2" style="--a:154deg"><span class="chip glass">{{ combo }}x<small>combo</small></span></div>{% endif %}
+
+  <div class="hits-pill">
+    {% for h in hits %}
+    <div class="hi">
+      {% if h.img %}<img src="{{ h.img }}">{% else %}<span class="hd" style="--c:{{ h.color }}">{{ h.label }}</span>{% endif %}
+      <span>{{ h.n }}</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="player">
+    <div class="avatar"></div>
+    <div>
+      <div class="name">{{ username }}</div>
+      <div class="rank">
+        {% if is_colombia %}
+        <svg class="flag-co" viewBox="0 0 3 2" aria-label="Colombia">
+          <rect width="3" height="1" y="0" fill="#FCD116"/>
+          <rect width="3" height="0.5" y="1" fill="#003893"/>
+          <rect width="3" height="0.5" y="1.5" fill="#CE1126"/>
+        </svg>
+        {% endif %}
+        <span>{% if rank_prefix %}<b>{{ rank_prefix }}</b> {% endif %}{{ rank_suffix }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "example (iconos de prueba)",
+  "accent": "#5ad1ff",
+  "grades": {
+    "S": "ranking-S.png",
+    "SH": "ranking-SH.png"
+  },
+  "mods": {
+    "HD": "mod-hd.png",
+    "DT": "mod-dt.png"
+  },
+  "hits": {
+    "100": "hit100.png",
+    "50": "hit50.png",
+    "miss": "hit0.png"
+  }
+}

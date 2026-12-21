@@ -1,0 +1,10 @@
+playwright
+jinja2
+requests
+pillow
+numpy
+scipy
+discord.py
+python-dotenv
+osrparse
+rosu-pp-py

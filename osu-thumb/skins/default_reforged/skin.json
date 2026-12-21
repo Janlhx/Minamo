@@ -1,0 +1,15 @@
+{
+  "name": "Default Reforged (Aveil)",
+  "accent": "#4be3b5",
+  "glow": "#4be3b5",
+  "grades": {
+    "X": "ranking-X@2x.png", "XH": "ranking-XH@2x.png", "S": "ranking-S@2x.png", "SH": "ranking-SH@2x.png",
+    "A": "ranking-A@2x.png", "B": "ranking-B@2x.png", "C": "ranking-C@2x.png", "D": "ranking-D@2x.png"
+  },
+  "mods": {
+    "HD": "selection-mod-hidden@2x.png", "DT": "selection-mod-doubletime@2x.png", "HR": "selection-mod-hardrock@2x.png",
+    "NC": "selection-mod-nightcore@2x.png", "FL": "selection-mod-flashlight@2x.png", "EZ": "selection-mod-easy@2x.png",
+    "NF": "selection-mod-nofail@2x.png", "HT": "selection-mod-halftime@2x.png"
+  },
+  "hits": { "100": "hit100-0@2x.png", "50": "hit50-0@2x.png", "miss": "hit0-0@2x.png" }
+}

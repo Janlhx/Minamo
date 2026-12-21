@@ -1,0 +1,24 @@
+{
+  "title": "Kimi no Shiranai Monogatari",
+  "artist": "supercell",
+  "diff_name": "Celestial",
+  "mapper": "monstrata",
+  "stars": 7.26,
+  "pp": 582,
+  "accuracy": 99.16,
+  "rank": "SH",
+  "fc": true,
+  "n100": 15,
+  "n50": 0,
+  "nmiss": 0,
+  "mods": [
+    "HD",
+    "DT"
+  ],
+  "username": "Naylicia",
+  "country": "Colombia",
+  "country_rank": 16,
+  "cover": "assets/sample_cover.jpg",
+  "avatar": "assets/sample_avatar.png",
+  "combo": 1180
+}

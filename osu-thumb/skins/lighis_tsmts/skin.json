@@ -1,0 +1,16 @@
+{
+  "name": "Lighis TSMTS (Solo ranks dorados)",
+  "accent": "#f2c97d",
+  "glow": "#f2c97d",
+  "keep_ring": true,
+  "grades": {
+    "X": "gold-ranking-X@2x.png",
+    "XH": "clean-ranking-XH@2x.png",
+    "S": "gold-ranking-S@2x.png",
+    "SH": "clean-ranking-SH@2x.png",
+    "A": "gold-ranking-A@2x.png",
+    "B": "gold-ranking-B@2x.png",
+    "C": "gold-ranking-C@2x.png",
+    "D": "gold-ranking-D@2x.png"
+  }
+}

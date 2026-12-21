@@ -1,0 +1,22 @@
+# Secretos locales (NUNCA subir a GitHub)
+.env
+**/.env
+
+# Archivos temporales y respaldos
+_extracted/
+files.zip
+out/
+**/out/
+
+# Python
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Carpetas locales / IDE
+.kiro/
+local_docs/
+.vscode/
+.idea/
