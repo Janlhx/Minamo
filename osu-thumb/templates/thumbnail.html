@@ -117,25 +117,30 @@
   .mod.nm { background: rgba(14,10,22,.72); color: rgba(247,243,248,.88); border: 1.5px solid rgba(255,255,255,.22);
             width: auto; min-width: 82px; height: 58px; padding: 0 22px; border-radius: 18px; font-size: 26px; backdrop-filter: blur(8px); }
   .hits-pill {
-    position: absolute; right: 56px; bottom: 92px;
-    display: inline-flex; align-items: center; gap: 22px;
-    padding: 10px 22px; border-radius: 16px;
-    background: rgba(10,8,16,.66); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(10px);
+    position: absolute; right: 52px; bottom: 52px;
+    display: inline-flex; align-items: center; gap: 28px;
+    padding: 13px 26px; border-radius: 20px;
+    background: rgba(12,9,18,.78); border: 1.5px solid rgba(255,255,255,.2); backdrop-filter: blur(10px);
+    box-shadow: 0 12px 28px rgba(0,0,0,.44);
   }
-  .hits-pill .hi { display: flex; align-items: center; gap: 8px; font-size: 24px; font-weight: 700; }
-  .hits-pill .hi img { height: 28px; width: auto; object-fit: contain; }
-  .hits-pill .hd { font-size: 14px; font-weight: 700; color: #140f18; background: var(--c); padding: 2px 8px; border-radius: 6px; }
+  .hits-pill .hi { display: flex; align-items: center; gap: 11px; font-size: 30px; font-weight: 800; line-height: 1; }
+  .hits-pill .hi img { height: 32px; width: auto; object-fit: contain; }
+  .hits-pill .hd-dot {
+    width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0;
+    background: var(--c);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--c) 65%, transparent);
+  }
 
   /* ---------- Jugador: sin caja, sobre el fondo ---------- */
   .player { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; align-items: center; gap: 18px; }
-  .avatar { width: 72px; height: 72px; border-radius: 18px; background: url("{{ avatar }}") center / cover;
-            border: 3px solid rgba(255,255,255,.85); box-shadow: 0 8px 26px rgba(0,0,0,.5); }
-  .name { font-size: 40px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; text-shadow: 0 3px 22px rgba(0,0,0,.75); }
-  .rank { margin-top: 2px; font-size: 21px; font-weight: 500; color: rgba(247,243,248,.85); text-shadow: 0 2px 14px rgba(0,0,0,.75);
-          display: flex; align-items: center; gap: 9px; }
-  .rank b { color: var(--accent); font-weight: 700; }
-  .flag-co { width: 28px; height: 19px; border-radius: 4px; overflow: hidden; flex-shrink: 0;
-             box-shadow: 0 2px 10px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.22); }
+  .avatar { width: 78px; height: 78px; border-radius: 20px; background: url("{{ avatar }}") center / cover;
+            border: 3px solid rgba(255,255,255,.9); box-shadow: 0 10px 28px rgba(0,0,0,.55); }
+  .name { font-size: 42px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; text-shadow: 0 3px 22px rgba(0,0,0,.8); }
+  .rank { margin-top: 6px; font-size: 27px; font-weight: 700; color: rgba(247,243,248,.92); text-shadow: 0 2px 14px rgba(0,0,0,.8);
+          display: flex; align-items: center; gap: 11px; line-height: 1; }
+  .rank b { color: var(--accent); font-weight: 800; letter-spacing: -.01em; }
+  .flag-co { width: 34px; height: 23px; border-radius: 5px; overflow: hidden; flex-shrink: 0;
+             box-shadow: 0 3px 12px rgba(0,0,0,.5), 0 0 0 1.5px rgba(255,255,255,.28); }
 </style>
 </head>
 <body>
@@ -201,7 +206,7 @@
   <div class="hits-pill">
     {% for h in hits %}
     <div class="hi">
-      {% if h.img %}<img src="{{ h.img }}">{% else %}<span class="hd" style="--c:{{ h.color }}">{{ h.label }}</span>{% endif %}
+      {% if h.img %}<img src="{{ h.img }}">{% else %}<span class="hd-dot" style="--c:{{ h.color }}"></span>{% endif %}
       <span>{{ h.n }}</span>
     </div>
     {% endfor %}
@@ -219,7 +224,7 @@
           <rect width="3" height="0.5" y="1.5" fill="#CE1126"/>
         </svg>
         {% endif %}
-        <span>{% if rank_prefix %}<b>{{ rank_prefix }}</b> {% endif %}{{ rank_suffix }}</span>
+        <span>{% if rank_prefix %}<b>{{ rank_prefix }}</b>{% endif %}{% if rank_suffix %} {{ rank_suffix }}{% endif %}</span>
       </div>
     </div>
   </div>
