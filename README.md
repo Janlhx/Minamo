@@ -1,6 +1,6 @@
 # Minamo
 
-Generador de **miniaturas (1920×1080)** e **intro animada orbital (60 fps)** para replays de **osu! standard**, pensado originalmente para la comunidad de **osu! Colombia**.
+Generador de **miniaturas (1920×1080)** e **intro animada orbital (60 fps)** para replays y scores de **osu! standard**, diseñado para integrarse fácilmente en bots de Discord o en cualquier otro proyecto.
 
 Incluye:
 - Bot de Discord (`osu-thumb/bot.py`) con slash commands.
