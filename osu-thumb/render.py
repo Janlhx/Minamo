@@ -176,8 +176,6 @@ def _build_badge(d: dict):
     if d.get("fc"):
         return "FC", "fc"
     nmiss = int(d.get("nmiss") or 0)
-    if nmiss == 1:
-        return "1x Miss", "miss"
     combo = d.get("combo")
     bm_max_combo = d.get("max_combo")
     if nmiss == 0 and combo and bm_max_combo and int(combo) < int(bm_max_combo) - 5:
@@ -221,7 +219,7 @@ def build_context(d: dict, skin: dict) -> dict:
     g_rank = int(d.get("global_rank") or 0)
     if c_rank > 0:
         rank_prefix = f"#{_fmt_int(c_rank)}"
-        rank_suffix = f"en {country}"
+        rank_suffix = ""
     elif g_rank > 0:
         rank_prefix = f"#{_fmt_int(g_rank)}"
         rank_suffix = "global"
@@ -273,10 +271,10 @@ class ThumbnailRenderer:
     async def close(self):
         await self._browser.close(); await self._pw.stop()
 
-    async def render(self, data: dict, skin: str = "lighis_tsmts", estilo: str = "orbital") -> bytes:
+    async def render(self, data: dict, skin: str = "lighis_tsmts", estilo: str = "orbital", scale: float = 1.5) -> bytes:
         tpl_name = STYLES.get(estilo, STYLES["orbital"])
         html = env.get_template(tpl_name).render(**build_context(data, load_skin(skin)))
-        page = await self._browser.new_page(viewport={"width": 1280, "height": 720})
+        page = await self._browser.new_page(viewport={"width": 1280, "height": 720}, device_scale_factor=scale)
         try:
             await page.set_content(html, wait_until="load")
             await page.evaluate("document.fonts.ready")

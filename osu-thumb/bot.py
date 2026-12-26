@@ -45,15 +45,17 @@ class ThumbnailBot(discord.Client):
     async def setup_hook(self):
         self.api = OsuAPI()
         await self.renderer.start()
-        guild_id = os.environ.get("DISCORD_GUILD_ID", "").strip()
-        if guild_id.isdigit():
-            guild = discord.Object(id=int(guild_id))
-            self.tree.copy_global_to(guild=guild)
-            await self.tree.sync(guild=guild)
-            print(f"Slash commands sincronizados en el servidor {guild_id}")
+        raw_guilds = os.environ.get("DISCORD_GUILD_ID", "").strip()
+        guild_ids = [g.strip() for g in raw_guilds.split(",") if g.strip().isdigit()]
+        if guild_ids:
+            for gid in guild_ids:
+                guild = discord.Object(id=int(gid))
+                self.tree.copy_global_to(guild=guild)
+                await self.tree.sync(guild=guild)
+                print(f"Slash commands sincronizados en el servidor {gid}")
         else:
             await self.tree.sync()
-            print("Slash commands sincronizados globalmente")
+            print("Slash commands sincronizados globalmente (puede tardar unos minutos en aparecer)")
 
     async def close(self):
         try:
