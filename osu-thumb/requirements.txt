@@ -8,3 +8,4 @@ discord.py
 python-dotenv
 osrparse
 rosu-pp-py
+imageio-ffmpeg
